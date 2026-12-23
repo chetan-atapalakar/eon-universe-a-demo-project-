@@ -20,7 +20,7 @@ export function createWorld():World {
 }
 function event(w:World,kind:Event['kind'],title:string,detail:string){w.events.unshift({id:w.nextEvent++,tick:w.tick,kind,title,detail});w.events=w.events.slice(0,60)}
 function home(w:World,a:Agent){return w.settlements.find(s=>s.id===a.home)!}
-function chooseTask(w:World,a:Agent,s:Settlement){
+function chooseTask(a:Agent,s:Settlement){
  if(a.hunger>72){a.task='Searching for food';return}
  if(a.energy<24){a.task='Resting';return}
  if(a.role==='grower'){a.task='Cultivating food';return}
@@ -54,7 +54,7 @@ export function advanceWorld(source:World,steps=1):World {
   w.agents.forEach(a=>{
    if(!a.alive)return;
    const s=home(w,a);a.hunger=clamp(a.hunger+2.4);a.energy=clamp(a.energy-(a.task==='Resting'?-5:1.8));
-   chooseTask(w,a,s);
+   chooseTask(a,s);
    if(a.task==='Cultivating food'){s.food=clamp(s.food+1.25,0,160);a.hunger=clamp(a.hunger-8);a.energy=clamp(a.energy-1.5)}
    if(a.task==='Gathering materials'){s.materials=clamp(s.materials+1.1,0,160)}
    if(a.task==='Maintaining structures'){s.stability=clamp(s.stability+.18);s.energy=clamp(s.energy-.12,0,160)}
@@ -66,7 +66,7 @@ export function advanceWorld(source:World,steps=1):World {
    }
    if(a.hunger>96){a.trust=clamp(a.trust-.6);s.stability=clamp(s.stability-.15)}
   });
-  if(w.tick%12===0)event(w,'ecology','Seasonal conditions shifted',['A mild growing period improves food production.','Water tables are under pressure across the southern basin.','Cooler air is allowing the forest edge to recover.','A dry season is reducing agricultural yield.'][w.season],'Environmental conditions altered the resource balance across the region.');
+  if(w.tick%12===0)event(w,'ecology',['Growing conditions improve','Water tables under pressure','Forest edge recovering','Dry season reduces yield'][w.season],'Seasonal conditions altered the resource balance across the region.');
   if(w.tick%18===0){const poorest=[...w.settlements].sort((a,b)=>(a.food+a.water)-(b.food+b.water))[0];event(w,poorest.food<20||poorest.water<16?'warning':'system',poorest.name+(poorest.food<20?' is approaching a food shortage':' is reviewing its reserves'), 'Local agents are responding to changing resource conditions.')}
   if(w.tick%30===0)event(w,'agent','A new regional pattern is emerging','Knowledge exchange has increased across the settlement network.');
  }
