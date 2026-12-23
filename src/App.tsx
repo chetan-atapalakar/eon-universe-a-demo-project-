@@ -73,14 +73,15 @@ function FeatureArt({kind}:{kind:string}){
  return <div className="art-time"><i/><b>T<span>+</span></b><em/><small>CONTINUOUS WORLD TIME</small></div>;
 }
 export default function App(){
- const [view,setView]=useState<View>('World'),[tick,setTick]=useState(0),[tab,setTab]=useState(0),[running,setRunning]=useState(true),[mobile,setMobile]=useState(false),[shown,setShown]=useState(0);
+ const [view,setView]=useState<View>('World'),[tick,setTick]=useState(0),[tab,setTab]=useState(0),[running,setRunning]=useState(true),[mobile,setMobile]=useState(false),[shown,setShown]=useState(0),[reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const lines=useMemo(()=>programs[tab].split('\n'),[tab]);
- useEffect(()=>{setShown(0);let i=0;const t=window.setInterval(()=>{i++;setShown(Math.min(i,lines.length));if(i>=lines.length)window.clearInterval(t)},48);return()=>window.clearInterval(t)},[tab,lines.length]);
- useEffect(()=>{if(!running)return;const t=window.setInterval(()=>setTick(v=>v+1),4200);return()=>window.clearInterval(t)},[running]);
+ useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setReduced(media.matches);media.addEventListener('change',update);return()=>media.removeEventListener('change',update)},[]);
+ useEffect(()=>{if(reduced){setShown(lines.length);return}setShown(0);let i=0;const t=window.setInterval(()=>{i++;setShown(Math.min(i,lines.length));if(i>=lines.length)window.clearInterval(t)},48);return()=>window.clearInterval(t)},[tab,lines.length,reduced]);
+ useEffect(()=>{if(!running||reduced)return;const t=window.setInterval(()=>setTick(v=>v+1),4200);return()=>window.clearInterval(t)},[running,reduced]);
  useEffect(()=>{const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.14});document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));return()=>obs.disconnect()},[]);
  const nav=[['Overview','#top'],['Simulation','#simulation'],['Architecture','#architecture'],['Research','#research'],['Documentation','#documentation']];
  return <div className="app" id="top">
-  <header className="header"><a className="logo" href="#top"><i>E</i><b>EON</b></a><nav>{nav.map(([n,h])=><a key={n} href={h}>{n}</a>)}</nav><a className="nav-cta" href="#simulation">Explore prototype <ArrowDownRight size={14}/></a><button className="mobile-toggle" onClick={()=>setMobile(!mobile)} aria-label="Toggle navigation">{mobile?<X/>:<Menu/>}</button>{mobile&&<div className="mobile-nav">{nav.map(([n,h])=><a key={n} href={h} onClick={()=>setMobile(false)}>{n}<ArrowRight size={14}/></a>)}</div>}</header>
+  <header className="header"><a className="logo" href="#top"><i>E</i><b>EON</b></a><nav>{nav.map(([n,h])=><a key={n} href={h}>{n}</a>)}</nav><a className="nav-cta" href="#simulation">Explore prototype <ArrowDownRight size={14}/></a><button className="mobile-toggle" onClick={()=>setMobile(!mobile)} aria-label="Toggle navigation" aria-expanded={mobile}>{mobile?<X/>:<Menu/>}</button>{mobile&&<div className="mobile-nav">{nav.map(([n,h])=><a key={n} href={h} onClick={()=>setMobile(false)}>{n}<ArrowRight size={14}/></a>)}</div>}</header>
   <main>
    <section className="hero">
     <div className="eyebrow"><i/> AN EXPERIMENT IN PERSISTENT WORLDS</div>
