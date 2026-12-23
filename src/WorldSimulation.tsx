@@ -1,13 +1,13 @@
 import {useEffect,useMemo,useState} from 'react';
-import {Activity,ArrowLeft,ArrowRight,ChevronDown,ChevronUp,Clock3,Leaf,Pause,Play,Plus,Radio,RotateCcw,Shield,SkipForward,Users,Wallet,Wind,Zap} from 'lucide-react';
-import {Agent,Intervention,World,advanceWorld,createWorld,intervene,worldMetrics} from './engine';
+import {Activity,ArrowRight,Leaf,Pause,Play,Radio,RotateCcw,Shield,SkipForward,Users,Wallet} from 'lucide-react';
+import {Intervention,World,advanceWorld,createWorld,intervene,worldMetrics} from './engine';
 import './world.css';
 type Panel='overview'|'agents'|'economy'|'history';
 const fmt=(n:number)=>Math.round(n).toLocaleString('en-US');
 export default function WorldSimulation(){
  const [world,setWorld]=useState<World>(()=>createWorld());
  const [running,setRunning]=useState(false),[speed,setSpeed]=useState(1),[panel,setPanel]=useState<Panel>('overview');
- const [selected,setSelected]=useState('ast'),[selectedAgent,setSelectedAgent]=useState<string|null>(null),[showControls,setShowControls]=useState(false);
+ const [selected,setSelected]=useState('ast'),[selectedAgent,setSelectedAgent]=useState<string|null>(null);
  const metrics=useMemo(()=>worldMetrics(world),[world]);
  const settlement=world.settlements.find(s=>s.id===selected)!;
  const agent=world.agents.find(a=>a.id===selectedAgent);
